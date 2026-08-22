@@ -6,7 +6,7 @@ A visual workflow automation engine with a drag-and-drop DAG builder. Design mul
 
 ```
 autoforge/
-├── backend/          Fastify + Prisma + BullMQ + PostgreSQL + Redis
+├── backend/              Fastify + Prisma + BullMQ + PostgreSQL + Redis
 │   ├── src/
 │   │   ├── routes/        REST API routes (/api/v1/*)
 │   │   ├── connectors/    Gmail, WhatsApp, Discord, LLM, Webhook
@@ -15,17 +15,22 @@ autoforge/
 │   │   ├── security/      AES-256-GCM credential encryption
 │   │   ├── middleware/    Multi-tenant x-workspace-id header
 │   │   └── services/      Business logic (billing, credentials, etc.)
-│   └── prisma/
-│       └── schema.prisma  Database schema
+│   ├── prisma/
+│   │   ├── schema.prisma  Database schema
+│   │   └── migrations/    SQL migrations (auto-applied in Docker)
+│   └── Dockerfile
 │
-├── frontend/         React 18 + Vite + TypeScript + Tailwind CSS
-│   └── src/
-│       ├── pages/         Dashboard, Workflows, Executions, Credentials, Billing, Settings
-│       ├── components/    Sidebar, Modal, Toast, Workflow Editor
-│       ├── api.ts         Axios API client (matches backend routes exactly)
-│       └── types.ts       TypeScript types (matches Prisma models)
+├── frontend/             React 18 + Vite + TypeScript + Tailwind CSS
+│   ├── src/
+│   │   ├── pages/         Dashboard, Workflows, Executions, Credentials, Billing, Settings
+│   │   ├── components/    Sidebar, Modal, Toast, Workflow Editor
+│   │   ├── api.ts         Axios API client (matches backend routes exactly)
+│   │   └── types.ts       TypeScript types (matches Prisma models)
+│   └── Dockerfile         Vite build → nginx with API proxy
 │
-└── package.json      Monorepo workspace root
+├── docker-compose.yml    Postgres + Redis + Backend + Frontend
+├── .env.example          Docker environment variables
+└── package.json          Monorepo workspace root
 ```
 
 ## Tech Stack
@@ -47,7 +52,34 @@ autoforge/
 - **Axios** — HTTP client with x-workspace-id header injection
 - **Lucide React** — icon library
 
-## Quick Start
+---
+
+## Quick Start (Docker — Recommended)
+
+### One Command
+```bash
+git clone https://github.com/deepeshmaheshwary124-blip/autoforge.git
+cd autoforge
+cp .env.example .env    # Fill in SUPABASE_URL, SUPABASE_SERVICE_KEY, SUPABASE_ANON_KEY
+docker-compose up --build
+```
+
+That's it. The stack starts:
+- **PostgreSQL** → `localhost:5432`
+- **Redis** → `localhost:6379`
+- **Backend API** → `http://localhost:3000`
+- **Frontend** → `http://localhost:5173`
+
+The backend auto-runs `prisma migrate deploy` on startup, so the database schema is created automatically.
+
+### First Run Setup
+1. Open `http://localhost:5173`
+2. Go to **Settings** → enter backend URL (`http://localhost:3000`) and click **Create Default Workspace**
+3. The workspace ID is saved — all API requests use the `x-workspace-id` header
+
+---
+
+## Quick Start (Manual / Development)
 
 ### Prerequisites
 - Node.js 20+
@@ -56,7 +88,7 @@ autoforge/
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/YOUR_USERNAME/autoforge.git
+git clone https://github.com/deepeshmaheshwary124-blip/autoforge.git
 cd autoforge
 npm install
 ```
@@ -64,7 +96,7 @@ npm install
 ### 2. Backend Setup
 ```bash
 cd backend
-cp .env.example .env   # Configure DATABASE_URL, REDIS_URL, etc.
+cp .env.example .env   # Configure DATABASE_URL, SUPABASE_*, REDIS_*, ENCRYPTION_MASTER_KEY
 npx prisma generate
 npx prisma migrate dev
 npm run dev
@@ -77,12 +109,14 @@ cd frontend
 npm install
 npm run dev
 ```
-Frontend runs on `http://localhost:5173` (proxies /api to backend)
+Frontend runs on `http://localhost:5173` (Vite proxies `/api` and `/health` to backend)
 
 ### 4. Seed & Connect
 1. Open the frontend at `http://localhost:5173`
 2. Go to **Settings** → enter your backend URL and click **Create Default Workspace**
 3. The workspace ID is saved — all API requests use the `x-workspace-id` header
+
+---
 
 ## API Routes
 
@@ -144,6 +178,15 @@ Frontend runs on `http://localhost:5173` (proxies /api to backend)
   ]
 }
 ```
+
+## Docker Services
+
+| Service | Port | Description |
+|---------|------|-------------|
+| `postgres` | 5432 | PostgreSQL 16 database |
+| `redis` | 6379 | Redis 7 for BullMQ job queue |
+| `backend` | 3000 | Fastify API server (auto-migrates on startup) |
+| `frontend` | 5173 | nginx serving Vite build + proxying /api to backend |
 
 ## License
 
