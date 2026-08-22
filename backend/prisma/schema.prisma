@@ -1,0 +1,203 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum WorkspaceTier {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum MemberRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum ExecutionStatus {
+  PENDING
+  QUEUED
+  RUNNING
+  SUCCESS
+  FAILED
+  CANCELLED
+}
+
+enum StepStatus {
+  PENDING
+  RUNNING
+  SUCCESS
+  FAILED
+  SKIPPED
+}
+
+enum CredentialProvider {
+  GMAIL
+  WHATSAPP
+  DISCORD
+  OPENAI
+  ANTHROPIC
+  PAYONEER
+  CUSTOM_WEBHOOK
+}
+
+model User {
+  id           String            @id @default(uuid())
+  email        String            @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  memberships  WorkspaceMember[]
+
+  @@map("users")
+}
+
+model Workspace {
+  id             String               @id @default(uuid())
+  name           String
+  slug           String               @unique
+  tier           WorkspaceTier        @default(FREE)
+  priorityWeight Int                  @default(1) // 1 for FREE, 10 for PRO, 50 for ENTERPRISE
+  concurrencyLimit Int                @default(2) // Max concurrent executions allowed
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  members        WorkspaceMember[]
+  credentials    Credential[]
+  workflows      Workflow[]
+  executions     Execution[]
+  payments       PaymentTransaction[]
+
+  @@map("workspaces")
+}
+
+model WorkspaceMember {
+  id          String     @id @default(uuid())
+  workspaceId String
+  userId      String
+  role        MemberRole @default(MEMBER)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([workspaceId])
+  @@index([userId])
+  @@map("workspace_members")
+}
+
+model Credential {
+  id                     String             @id @default(uuid())
+  workspaceId            String
+  name                   String
+  provider               CredentialProvider
+  ciphertext             String             // Encrypted payload via AES-256-GCM
+  iv                     String             // 12-byte initialization vector (hex)
+  authTag                String             // 16-byte authentication tag (hex)
+  expiresAt              DateTime?          // Expiration timestamp for proactive refresh watchdog
+  refreshTokenCiphertext String?            // Encrypted refresh token if OAuth2
+  refreshTokenIv         String?
+  refreshTokenAuthTag    String?
+  metadata               Json?              // Non-sensitive metadata (e.g. scopes, account email)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  workspace              Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId, provider])
+  @@map("credentials")
+}
+
+model Workflow {
+  id          String      @id @default(uuid())
+  workspaceId String
+  name        String
+  description String?
+  dsl         Json        // Array of step definitions with position {x, y} and dependsOn: string[]
+  isActive    Boolean     @default(true)
+  version     Int         @default(1)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  executions  Execution[]
+
+  @@index([workspaceId, isActive])
+  @@map("workflows")
+}
+
+model Execution {
+  id             String          @id @default(uuid())
+  workspaceId    String
+  workflowId     String
+  status         ExecutionStatus @default(PENDING)
+  triggerPayload Json            // Inbound webhook body or scheduled event payload
+  priority       Int             @default(1)
+  startedAt      DateTime?
+  completedAt    DateTime?
+  durationMs     Int?
+  error          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  workspace      Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workflow       Workflow        @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  steps          ExecutionStep[]
+
+  @@index([workspaceId, status])
+  @@index([workflowId, createdAt])
+  @@map("executions")
+}
+
+model ExecutionStep {
+  id             String     @id @default(uuid())
+  executionId    String
+  stepId         String     // Step ID defined in Workflow DSL
+  nodeType       String     // Connector node type (e.g. webhook, gmail, whatsapp, discord, llm)
+  idempotencyKey String     @unique // Strictly enforce idempotency to prevent double-firing
+  status         StepStatus @default(PENDING)
+  inputPayload   Json?      // Raw resolved inputs passed to connector
+  outputPayload  Json?      // 2xx response payload returned from connector
+  error          String?    // Sanitized error message string
+  stackTrace     String?    // Exact string traceback stack for failed attempts
+  durationMs     Int?       // Duration in milliseconds
+  retryCount     Int        @default(0)
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  execution      Execution  @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+  @@unique([executionId, stepId])
+  @@index([executionId, status])
+  @@index([idempotencyKey])
+  @@map("execution_steps")
+}
+
+model PaymentTransaction {
+  id              String    @id @default(uuid())
+  workspaceId     String
+  provider        String    @default("PAYONEER")
+  paymentIntentId String    @unique
+  amount          Decimal   @db.Decimal(10, 2)
+  currency        String    @default("USD")
+  status          String    // PENDING, CHARGED, FAILED, REFUNDED
+  metadata        Json?     // Target tier, billing interval, checkout session payload
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status])
+  @@map("payment_transactions")
+}

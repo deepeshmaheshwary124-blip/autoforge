@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #262838 transparent;
+}
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: #262838; border-radius: 3px; }
+*::-webkit-scrollbar-thumb:hover { background: #363850; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #0a0b0f;
+  color: #e5e7eb;
+}
+
+@layer components {
+  .forge-card {
+    @apply bg-forge-card border border-forge-border rounded-xl transition-colors;
+  }
+  .forge-card:hover { @apply border-[#363850]; }
+  .forge-input {
+    @apply bg-[#13141a] border border-forge-border rounded-lg px-3.5 py-2.5 text-forge-text text-sm w-full transition-colors;
+  }
+  .forge-input:focus { @apply outline-none border-forge-accent; }
+  .forge-input::placeholder { @apply text-forge-muted; }
+  textarea.forge-input { @apply resize-y min-h-[80px]; }
+  .btn-primary {
+    @apply bg-forge-accent text-white font-semibold px-4 py-2 rounded-lg transition-colors inline-flex items-center gap-1.5 text-sm;
+  }
+  .btn-primary:hover { @apply bg-forge-accentHover; }
+  .btn-primary:disabled { @apply opacity-50 cursor-not-allowed; }
+  .btn-secondary {
+    @apply bg-[#262838] text-forge-text font-medium px-4 py-2 rounded-lg transition-colors inline-flex items-center gap-1.5 text-sm;
+  }
+  .btn-secondary:hover { @apply bg-[#363850]; }
+  .btn-danger {
+    @apply bg-red-500/15 text-forge-danger font-medium px-4 py-2 rounded-lg transition-colors inline-flex items-center gap-1.5 text-sm border border-red-500/30;
+  }
+  .btn-danger:hover { @apply bg-red-500/25; }
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide;
+  }
+  .badge-success { @apply bg-green-500/15 text-green-400; }
+  .badge-warning { @apply bg-yellow-500/15 text-yellow-400; }
+  .badge-danger { @apply bg-red-500/15 text-red-400; }
+  .badge-info { @apply bg-indigo-500/15 text-indigo-400; }
+  .badge-muted { @apply bg-gray-500/15 text-gray-400; }
+  .nav-item {
+    @apply w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-forge-textMuted transition-colors;
+  }
+  .nav-item:hover { @apply bg-indigo-500/10 text-forge-text; }
+  .nav-item.active { @apply bg-indigo-500/15 text-indigo-400 border-l-2 border-forge-accent; }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid #262838; border-top-color: #6366f1;
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.pulse-dot { animation: pulse 1.5s ease-in-out infinite; }
+
+.wf-canvas {
+  background-color: #0d0e14;
+  background-image: radial-gradient(circle at 1px 1px, #1e1f2e 1px, transparent 0);
+  background-size: 24px 24px;
+}
+.wf-node {
+  position: absolute;
+  min-width: 180px;
+  background: #1a1b25; border: 2px solid #363850; border-radius: 10px;
+  padding: 12px 16px; cursor: move; user-select: none;
+  transition: border-color 0.15s, box-shadow 0.15s; z-index: 2;
+}
+.wf-node:hover { border-color: #6366f1; box-shadow: 0 4px 12px rgba(99,102,241,0.2); }
+.wf-node.selected { border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,0.3); }
+.wf-edge-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.wf-edge-path { fill: none; stroke: #363850; stroke-width: 2; }
+.wf-edge-path:hover { stroke: #6366f1; }
