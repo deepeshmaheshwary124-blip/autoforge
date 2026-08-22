@@ -73,14 +73,14 @@ export class PayoneerService {
       order_id: paymentIntentId,
       amount,
       currency,
-      description: `AutoForge ${targetTier} Tier Subscription - Workspace: ${workspace.name}`,
+      description: `Qwep ${targetTier} Tier Subscription - Workspace: ${workspace.name}`,
       metadata: {
         workspaceId,
         targetTier,
         workspaceName: workspace.name,
       },
-      redirect_url: params.returnUrl || `https://app.autoforge.dev/settings/billing?status=success&intent=${paymentIntentId}`,
-      cancel_url: `https://app.autoforge.dev/settings/billing?status=cancelled`,
+      redirect_url: params.returnUrl || `https://app.qwep.dev/settings/billing?status=success&intent=${paymentIntentId}`,
+      cancel_url: `https://app.qwep.dev/settings/billing?status=cancelled`,
     };
 
     let checkoutUrl = `https://checkout.sandbox.payoneer.com/pay/${paymentIntentId}`;

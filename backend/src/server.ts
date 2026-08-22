@@ -13,12 +13,12 @@ async function startServer() {
   let worker: ReturnType<typeof createWorkflowWorker> | undefined;
   if (process.env.NODE_ENV !== 'test') {
     worker = createWorkflowWorker(10);
-    console.log('[AutoForge Engine] BullMQ Workflow Worker initialized (Concurrency: 10)');
+    console.log('[Qwep Engine] BullMQ Workflow Worker initialized (Concurrency: 10)');
   }
 
   // Graceful shutdown handling
   const shutdown = async (signal: string) => {
-    console.log(`[AutoForge Engine] Received ${signal}. Starting graceful shutdown...`);
+    console.log(`[Qwep Engine] Received ${signal}. Starting graceful shutdown...`);
     try {
       if (worker) {
         await worker.close();
@@ -32,7 +32,7 @@ async function startServer() {
       console.log('[Redis] Connection closed');
       process.exit(0);
     } catch (err) {
-      console.error('[AutoForge Engine] Error during shutdown:', err);
+      console.error('[Qwep Engine] Error during shutdown:', err);
       process.exit(1);
     }
   };
@@ -43,7 +43,7 @@ async function startServer() {
   try {
     await app.listen({ port, host });
     console.log(`=======================================================`);
-    console.log(`🚀 AutoForge Engine running at http://${host}:${port}`);
+    console.log(`🚀 Qwep Engine running at http://${host}:${port}`);
     console.log(`⚡ Environment: ${env.NODE_ENV}`);
     console.log(`=======================================================`);
   } catch (err) {

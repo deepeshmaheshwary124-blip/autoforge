@@ -1,11 +1,11 @@
-# AutoForge ⚡
+# Qwep ⚡
 
 A visual workflow automation engine with a drag-and-drop DAG builder. Design multi-step automation pipelines that connect webhooks, email, messaging, and AI — then execute them with real-time SSE monitoring.
 
 ## Architecture
 
 ```
-autoforge/
+qwep/
 ├── backend/              Fastify + Prisma + BullMQ + PostgreSQL + Redis
 │   ├── src/
 │   │   ├── routes/        REST API routes (/api/v1/*)
@@ -58,8 +58,8 @@ autoforge/
 
 ### One Command
 ```bash
-git clone https://github.com/deepeshmaheshwary124-blip/autoforge.git
-cd autoforge
+git clone https://github.com/deepeshmaheshwary124-blip/qwep.git
+cd qwep
 cp .env.example .env    # Fill in SUPABASE_URL, SUPABASE_SERVICE_KEY, SUPABASE_ANON_KEY
 docker-compose up --build
 ```
@@ -88,8 +88,8 @@ The backend auto-runs `prisma migrate deploy` on startup, so the database schema
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/deepeshmaheshwary124-blip/autoforge.git
-cd autoforge
+git clone https://github.com/deepeshmaheshwary124-blip/qwep.git
+cd qwep
 npm install
 ```
 

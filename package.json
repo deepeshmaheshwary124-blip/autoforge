@@ -1,8 +1,8 @@
 {
-  "name": "autoforge",
+  "name": "qwep",
   "version": "1.0.0",
   "private": true,
-  "description": "AutoForge — Visual Workflow Automation Engine with drag-and-drop DAG builder",
+  "description": "Qwep — Visual Workflow Automation Engine with drag-and-drop DAG builder",
   "workspaces": ["backend", "frontend"],
   "scripts": {
     "dev:backend": "cd backend && npm run dev",

@@ -47,7 +47,7 @@ function getConfigFields(type: string): ConfigField[] {
     case 'discord':
       return [
         { key: 'webhookUrl', label: 'Discord Webhook URL', required: true, placeholder: 'https://discord.com/api/webhooks/...' },
-        { key: 'content', label: 'Message Content', inputType: 'textarea', required: true, placeholder: 'Hello from AutoForge!' },
+        { key: 'content', label: 'Message Content', inputType: 'textarea', required: true, placeholder: 'Hello from Qwep!' },
         { key: 'username', label: 'Bot Username (optional)' },
       ];
     case 'llm':

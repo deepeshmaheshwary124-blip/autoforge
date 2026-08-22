@@ -40,7 +40,7 @@ function parseEnv(): EnvConfig {
         ...process.env,
         DATABASE_URL:
           process.env.DATABASE_URL ||
-          "postgresql://postgres:postgres@localhost:5432/autoforge",
+          "postgresql://postgres:postgres@localhost:5432/qwep",
         SUPABASE_URL: process.env.SUPABASE_URL || "https://your-project.supabase.co",
         SUPABASE_SERVICE_KEY: process.env.SUPABASE_SERVICE_KEY || "your-service-key",
         SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || "your-anon-key",

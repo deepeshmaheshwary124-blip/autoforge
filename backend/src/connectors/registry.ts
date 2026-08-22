@@ -25,7 +25,7 @@ export class ConnectorRegistry {
     const connector = this.connectors.get(type);
     if (!connector) {
       throw new Error(
-        `Unsupported connector type: "${type}". AutoForge strictly executes the 5 core launch channels: [webhook_trigger, gmail, whatsapp, discord, llm].`
+        `Unsupported connector type: "${type}". Qwep strictly executes the 5 core launch channels: [webhook_trigger, gmail, whatsapp, discord, llm].`
       );
     }
     return connector;

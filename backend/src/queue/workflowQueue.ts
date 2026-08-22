@@ -2,7 +2,7 @@ import { Queue } from 'bullmq';
 import { redisConnection } from '../config/redis';
 import { WorkflowDSL } from '../engine/types';
 
-export const WORKFLOW_EXECUTION_QUEUE = 'autoforge-workflow-executions';
+export const WORKFLOW_EXECUTION_QUEUE = 'qwep-workflow-executions';
 
 export interface WorkflowJobPayload {
   executionId: string;

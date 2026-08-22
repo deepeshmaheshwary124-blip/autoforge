@@ -6,7 +6,7 @@ import { runToposortTests } from './toposort.test';
 
 async function runAll() {
   console.log('================================================================');
-  console.log('⚡ AUTOFORGE DISTRIBUTED ENGINE: AUTOMATED VERIFICATION SUITE');
+  console.log('⚡ QWEP DISTRIBUTED ENGINE: AUTOMATED VERIFICATION SUITE');
   console.log('================================================================');
 
   const startTime = Date.now();

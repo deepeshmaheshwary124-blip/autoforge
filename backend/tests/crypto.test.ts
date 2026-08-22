@@ -5,7 +5,7 @@ export async function runCryptoTests(): Promise<void> {
   console.log('\n--- [TEST SUITE: AES-256-GCM Native Cryptography] ---');
 
   // Test 1: Plaintext string encryption and decryption
-  const secretText = 'AutoForge_Master_Secret_Token_#99827';
+  const secretText = 'Qwep_Master_Secret_Token_#99827';
   const encrypted = encryptData(secretText);
 
   assert.ok(encrypted.ciphertext, 'Ciphertext must not be empty');

@@ -16,7 +16,7 @@ export async function runInterpolatorTests(): Promise<void> {
       customer: {
         firstName: 'John',
         lastName: 'Doe',
-        email: 'john.doe@autoforge.dev',
+        email: 'john.doe@qwep.dev',
         phones: ['+15551234567', '+15559876543'],
       },
     },
@@ -75,7 +75,7 @@ export async function runInterpolatorTests(): Promise<void> {
   const resolvedConfig = interpolateTemplate(complexConfigTemplate, context);
 
   assert.deepStrictEqual(resolvedConfig, {
-    recipient: 'john.doe@autoforge.dev',
+    recipient: 'john.doe@qwep.dev',
     message: 'Summary: High value customer order verified. with confidence 0.98',
     details: {
       orderId: 'ORD-99281',

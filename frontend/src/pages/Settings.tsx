@@ -66,7 +66,7 @@ export function SettingsPage() {
             <div>
               <label className="text-sm font-medium text-forge-textMuted">Backend API URL</label>
               <input value={apiUrl} onChange={(e) => setApiUrl(e.target.value)} className="forge-input mt-1" placeholder="http://localhost:3000" />
-              <p className="text-xs text-forge-muted mt-1">Where your AutoForge backend is running.</p>
+              <p className="text-xs text-forge-muted mt-1">Where your Qwep backend is running.</p>
             </div>
             <button onClick={saveApi} className="btn-primary">Save API URL</button>
           </div>

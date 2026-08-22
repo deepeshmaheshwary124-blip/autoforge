@@ -40,7 +40,7 @@ export function Sidebar() {
             <Zap className="w-5 h-5 text-white" fill="white" />
           </div>
           <div>
-            <h1 className="font-bold text-lg leading-none">AutoForge</h1>
+            <h1 className="font-bold text-lg leading-none">Qwep</h1>
             <p className="text-xs text-forge-textMuted mt-0.5">Workflow Engine</p>
           </div>
         </div>

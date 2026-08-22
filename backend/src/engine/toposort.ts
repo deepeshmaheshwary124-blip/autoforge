@@ -144,7 +144,7 @@ export function validateWorkflowIntegrity(dsl: WorkflowDSL): IntegrityValidation
     const isRoot = !node.dependsOn || node.dependsOn.length === 0;
     if (isRoot && node.type !== 'webhook_trigger' && dsl.nodes.length > 1) {
       // If it's a standalone node that isn't a trigger when other nodes exist, warn or error
-      // In AutoForge, root nodes must be valid triggers or explicit roots
+      // In Qwep, root nodes must be valid triggers or explicit roots
     }
   }
 

@@ -1,4 +1,4 @@
-// AutoForge API Types — matches the existing backend Prisma models exactly
+// Qwep API Types — matches the existing backend Prisma models exactly
 
 export type WorkspaceTier = 'FREE' | 'PRO' | 'ENTERPRISE';
 export type MemberRole = 'OWNER' | 'ADMIN' | 'MEMBER';

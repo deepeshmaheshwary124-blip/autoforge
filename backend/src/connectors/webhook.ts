@@ -32,7 +32,7 @@ export class WebhookConnector extends BaseConnector {
       method,
       headers: {
         'Content-Type': 'application/json',
-        'User-Agent': 'AutoForge-Automation-Engine/1.0',
+        'User-Agent': 'Qwep-Automation-Engine/1.0',
         ...headers,
       },
       data: method !== 'GET' && method !== 'HEAD' ? body : undefined,

@@ -5,8 +5,8 @@ import type {
   WorkflowDSL, MutationAction,
 } from './types';
 
-const BASE_URL_KEY = 'autoforge_api_url';
-const WS_KEY = 'autoforge_workspace_id';
+const BASE_URL_KEY = 'qwep_api_url';
+const WS_KEY = 'qwep_workspace_id';
 
 class ApiClient {
   private client: AxiosInstance;
