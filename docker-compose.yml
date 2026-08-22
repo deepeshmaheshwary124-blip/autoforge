@@ -1,26 +1,8 @@
 # AutoForge — Full Stack Docker Setup
-# Spin up Postgres + Redis + Backend + Frontend with: docker-compose up --build
+# Uses Supabase for PostgreSQL, Redis container for BullMQ queue
+# Copy .env.example → .env and fill in your credentials, then: docker-compose up --build
 
 services:
-  # ─── PostgreSQL Database ───
-  postgres:
-    image: postgres:16-alpine
-    container_name: autoforge-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: autoforge
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
   # ─── Redis (BullMQ Queue) ───
   redis:
     image: redis:7-alpine
@@ -49,16 +31,14 @@ services:
       NODE_ENV: production
       PORT: 3000
       HOST: 0.0.0.0
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/autoforge
+      DATABASE_URL: ${DATABASE_URL}
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      SUPABASE_URL: ${SUPABASE_URL:-https://your-project.supabase.co}
-      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY:-your-service-key}
-      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-your-anon-key}
-      ENCRYPTION_MASTER_KEY: ${ENCRYPTION_MASTER_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      ENCRYPTION_MASTER_KEY: ${ENCRYPTION_MASTER_KEY}
     depends_on:
-      postgres:
-        condition: service_healthy
       redis:
         condition: service_healthy
     command: sh -c "npx prisma migrate deploy && node dist/server.js"
@@ -76,5 +56,4 @@ services:
       - backend
 
 volumes:
-  pgdata:
   redisdata:
